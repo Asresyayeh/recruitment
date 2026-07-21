@@ -188,7 +188,6 @@ const JobApplications = () => {
             </p>
           </section>
         ) : (
-          /* Applications List */
           <div className="grid gap-5 md:grid-cols-2">
             {applications.map((app) => {
               const applicantName = getTextValue(app.user?.name, "Applicant");
