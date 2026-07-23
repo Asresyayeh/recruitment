@@ -303,7 +303,6 @@ function MyApplications() {
                         </div>
                       </div>
 
-                      {/* Resume and job actions */}
                       <div className="flex flex-row items-center justify-end gap-2 border-t border-slate-100 p-5 md:flex-col md:justify-center md:border-l md:border-t-0 md:p-6">
                         {resumeUrl ? (
                           <a
