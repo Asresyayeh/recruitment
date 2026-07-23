@@ -206,7 +206,6 @@ const JobApplications = () => {
                     ? "bg-red-50 text-red-700 ring-red-200"
                     : "bg-amber-50 text-amber-800 ring-amber-200";
 
-              // Support both resume_path and resume_url
               const resumeUrl = getResumeUrl(app.resume_path || app.resume_url);
 
               return (
