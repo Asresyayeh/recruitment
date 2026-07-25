@@ -283,7 +283,6 @@ function MyApplications() {
                             </div>
                           </div>
 
-                          {/* Application status */}
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ${statusStyles}`}
                           >
