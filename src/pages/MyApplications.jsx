@@ -290,7 +290,6 @@ function MyApplications() {
                           </span>
                         </div>
 
-                        {/* Cover letter */}
                         <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-4">
                           <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                             Cover letter
