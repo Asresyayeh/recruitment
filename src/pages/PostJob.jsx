@@ -47,7 +47,6 @@ const PostJob = () => {
     fetchCategories();
   }, []);
 
-  // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
 
