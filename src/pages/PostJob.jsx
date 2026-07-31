@@ -56,7 +56,6 @@ const PostJob = () => {
     }));
   };
 
-  // Submit job
   const handleSubmit = async (e) => {
     e.preventDefault();
 
