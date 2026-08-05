@@ -26,7 +26,6 @@ export default function RecruiterDashboard() {
     try {
       const res = await api.get("/companies");
 
-      // Accept an array, { company }, { data }, or a plain object
       let data = res.data;
       if (Array.isArray(data)) data = data[0];
       else data = data?.company || data?.data || (data?.name ? data : null);
