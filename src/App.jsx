@@ -26,7 +26,6 @@ import JobApplications from "./pages/JopApplications";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
 
-// Shortcut so each protected route stays one line
 const protect = (page, role) => (
   <ProtectedRoute role={role}>{page}</ProtectedRoute>
 );
