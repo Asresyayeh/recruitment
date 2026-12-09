@@ -12,7 +12,6 @@ export default function JobsPage() {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        // Fetch jobs by category ID
         const url = category ? `/jobs/category/${category}` : "/jobs";
         const res = await api.get(url);
         setJobs(res.data);
@@ -63,8 +62,7 @@ export default function JobsPage() {
                 <div className="mt-5 text-sm text-gray-400 space-y-1">
                   <p>📍 {job.location}</p>
                   <p>💰 {job.salary}</p>
-                  {/* Safely access category name if nested object */}
-                  <p>📂 {job.category_name || job.category?.name || "N/A"}</p>
+                  <p> {job.category_name || job.category?.name || "N/A"}</p>
                 </div>
 
                 <button
