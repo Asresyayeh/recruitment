@@ -2,51 +2,85 @@ import { useState, useEffect } from "react";
 import api from "../api/axios";
 
 const PostJob = () => {
-  const [formData, setFormData] = useState({
+  const initialFormData = {
     title: "",
     description: "",
     location: "",
     type: "",
     salary: "",
-    category: "",
-  });
-  const [categories, setCategories] = useState([]);
+    category_id: "",
+  };
 
+  const [formData, setFormData] = useState(initialFormData);
+  const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  // Fetch categories from Laravel database
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const res = await api.get("/categories");
-        setCategories(res.data);
-      } catch (err) {
-        console.error("Error fetching categories:", err);
+
+        // Handle both direct array and Laravel {success, data} response
+        const categoryData = Array.isArray(res.data) ? res.data : res.data.data;
+
+        setCategories(Array.isArray(categoryData) ? categoryData : []);
+      } catch (error) {
+        console.error(
+          "Error fetching categories:",
+          error.response?.data || error.message,
+        );
+
+        alert("Failed to load job categories.");
+      } finally {
+        setLoadingCategories(false);
       }
     };
+
     fetchCategories();
   }, []);
 
+  // Handle input changes
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
+  // Submit job
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      await api.post("/jobs", formData);
+      setSubmitting(true);
+
+      const payload = {
+        ...formData,
+        category_id: Number(formData.category_id),
+      };
+
+      const res = await api.post("/jobs", payload);
+
       alert("Job posted successfully!");
-      setFormData({
-        title: "",
-        description: "",
-        location: "",
-        type: "",
-        salary: "",
-        category: "",
-      });
+
+      console.log("Job created:", res.data);
+
+      setFormData(initialFormData);
     } catch (error) {
-      console.error(error.response?.data);
-      alert("Error posting job");
+      console.error(
+        "Error posting job:",
+        error.response?.data || error.message,
+      );
+
+      const message = error.response?.data?.message || "Error posting job.";
+
+      alert(message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -58,6 +92,7 @@ const PostJob = () => {
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Job Title */}
           <input
             type="text"
             name="title"
@@ -68,6 +103,7 @@ const PostJob = () => {
             required
           />
 
+          {/* Job Description */}
           <textarea
             name="description"
             placeholder="Job Description"
@@ -76,8 +112,9 @@ const PostJob = () => {
             onChange={handleChange}
             className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
             required
-          ></textarea>
+          />
 
+          {/* Location */}
           <input
             type="text"
             name="location"
@@ -88,6 +125,7 @@ const PostJob = () => {
             required
           />
 
+          {/* Job Type */}
           <select
             name="type"
             value={formData.type}
@@ -102,6 +140,7 @@ const PostJob = () => {
             <option value="Remote">Remote</option>
           </select>
 
+          {/* Salary */}
           <input
             type="text"
             name="salary"
@@ -112,14 +151,23 @@ const PostJob = () => {
             required
           />
 
+          {/* Dynamic Job Categories */}
           <select
-            name="category"
-            value={formData.category}
+            name="category_id"
+            value={formData.category_id}
             onChange={handleChange}
             className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
             required
+            disabled={loadingCategories || categories.length === 0}
           >
-            <option value="">Select Category</option>
+            <option value="">
+              {loadingCategories
+                ? "Loading categories..."
+                : categories.length === 0
+                  ? "No categories available"
+                  : "Select Category"}
+            </option>
+
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.name}
@@ -127,11 +175,15 @@ const PostJob = () => {
             ))}
           </select>
 
+          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-green-500 hover:bg-green-400 text-black font-semibold py-4 rounded-2xl transition duration-300 shadow-lg"
+            disabled={
+              submitting || loadingCategories || categories.length === 0
+            }
+            className="w-full bg-green-500 hover:bg-green-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-semibold py-4 rounded-2xl transition duration-300 shadow-lg"
           >
-            Post Job
+            {submitting ? "Posting Job..." : "Post Job"}
           </button>
         </form>
       </div>
