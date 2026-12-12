@@ -17,7 +17,7 @@ export default function CompanyVerifyPage() {
 
       alert("Company verified successfully!");
 
-      navigate("/dashboard");
+      navigate("/recruiter/dashboard", { replace: true });
     } catch (error) {
       alert(error.response?.data?.message || "Verification failed");
     } finally {

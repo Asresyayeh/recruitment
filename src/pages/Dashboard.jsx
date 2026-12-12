@@ -24,7 +24,11 @@ export default function Dashboard() {
     const loadCompany = async () => {
       try {
         const res = await api.get("/companies");
-        setCompany(res.data);
+        setCompany(
+          res.data?.company ||
+            res.data?.data ||
+            (res.data?.name ? res.data : null),
+        );
       } catch (error) {
         console.error(error);
       } finally {

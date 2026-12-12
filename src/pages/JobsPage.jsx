@@ -13,6 +13,18 @@ import {
 } from "lucide-react";
 import api from "../api/axios";
 
+const getTextValue = (value, fallback = "") => {
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value);
+  }
+
+  if (value && typeof value === "object") {
+    return String(value.name || value.title || value.label || "");
+  }
+
+  return fallback;
+};
+
 export default function JobsPage() {
   const navigate = useNavigate();
   const { category } = useParams();
@@ -44,7 +56,9 @@ export default function JobsPage() {
   }, [category]);
 
   const jobTypes = useMemo(() => {
-    const types = [...new Set(jobs.map((job) => job.type).filter(Boolean))];
+    const types = [
+      ...new Set(jobs.map((job) => getTextValue(job.type)).filter(Boolean)),
+    ];
     return ["All", ...types];
   }, [jobs]);
 
@@ -54,14 +68,15 @@ export default function JobsPage() {
     return jobs.filter((job) => {
       const matchesSearch =
         !query ||
-        job.title?.toLowerCase().includes(query) ||
-        job.company?.name?.toLowerCase().includes(query) ||
-        job.location?.toLowerCase().includes(query) ||
-        (job.category_name || job.category?.name || "")
+        getTextValue(job.title).toLowerCase().includes(query) ||
+        getTextValue(job.company?.name).toLowerCase().includes(query) ||
+        getTextValue(job.location).toLowerCase().includes(query) ||
+        getTextValue(job.category_name || job.category?.name)
           .toLowerCase()
           .includes(query);
 
-      const matchesType = jobType === "All" || job.type === jobType;
+      const matchesType =
+        jobType === "All" || getTextValue(job.type) === jobType;
       return matchesSearch && matchesType;
     });
   }, [jobs, search, jobType]);
@@ -84,17 +99,17 @@ export default function JobsPage() {
     } else if (sortBy === "highestSalary") {
       jobsToSort.sort((a, b) => {
         const salaryA =
-          Number(String(a.salary || "0").replace(/[^0-9.]/g, "")) || 0;
+          Number(getTextValue(a.salary, "0").replace(/[^0-9.]/g, "")) || 0;
         const salaryB =
-          Number(String(b.salary || "0").replace(/[^0-9.]/g, "")) || 0;
+          Number(getTextValue(b.salary, "0").replace(/[^0-9.]/g, "")) || 0;
         return salaryB - salaryA;
       });
     } else if (sortBy === "lowestSalary") {
       jobsToSort.sort((a, b) => {
         const salaryA =
-          Number(String(a.salary || "0").replace(/[^0-9.]/g, "")) || 0;
+          Number(getTextValue(a.salary, "0").replace(/[^0-9.]/g, "")) || 0;
         const salaryB =
-          Number(String(b.salary || "0").replace(/[^0-9.]/g, "")) || 0;
+          Number(getTextValue(b.salary, "0").replace(/[^0-9.]/g, "")) || 0;
         return salaryA - salaryB;
       });
     }
@@ -251,49 +266,52 @@ export default function JobsPage() {
                 <div className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-green-500 to-emerald-300 transition-transform duration-300 group-hover:scale-x-100" />
                 <div className="flex items-center justify-between gap-3">
                   <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-700">
-                    {job.category_name || job.category?.name || "General"}
+                    {getTextValue(
+                      job.category_name || job.category?.name,
+                      "General",
+                    )}
                   </span>
                   {job.status && (
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold capitalize text-slate-500">
                       <span
                         className={`h-2 w-2 rounded-full ${
-                          String(job.status).toLowerCase() === "open"
+                          getTextValue(job.status).toLowerCase() === "open"
                             ? "bg-green-500"
                             : "bg-slate-400"
                         }`}
                       />
-                      {job.status}
+                      {getTextValue(job.status)}
                     </span>
                   )}
                 </div>
 
                 <h2 className="mt-5 text-xl font-bold leading-snug text-slate-950 group-hover:text-green-700">
-                  {job.title}
+                  {getTextValue(job.title, "Untitled job")}
                 </h2>
 
                 {job.company?.name && (
                   <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">
-                    <Building2 size={15} /> {job.company.name}
+                    <Building2 size={15} /> {getTextValue(job.company.name)}
                   </p>
                 )}
 
                 <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-500">
-                  {job.description || "No description provided."}
+                  {getTextValue(job.description, "No description provided.")}
                 </p>
 
                 <div className="mt-auto space-y-2 pt-5 text-sm text-slate-600">
                   <p className="flex items-center gap-2">
                     <MapPin size={16} className="text-green-700" />{" "}
-                    {job.location || "Location not specified"}
+                    {getTextValue(job.location, "Location not specified")}
                   </p>
                   <p className="flex items-center gap-2">
                     <BriefcaseBusiness size={16} className="text-green-700" />{" "}
-                    {job.type || "Job type not specified"}
+                    {getTextValue(job.type, "Job type not specified")}
                   </p>
                   {job.salary && (
                     <p className="flex items-center gap-2">
                       <Wallet size={16} className="text-green-700" />{" "}
-                      {job.salary}
+                      {getTextValue(job.salary)}
                     </p>
                   )}
                 </div>

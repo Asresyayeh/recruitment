@@ -96,7 +96,7 @@ export default function CompanyForm() {
       console.log("Company created:", response.data);
 
       alert("Company created successfully!");
-      navigate("/company/verify");
+      navigate("/recruiter/dashboard", { replace: true });
     } catch (error) {
       console.error("Company creation error:", error);
       console.error("Backend response:", error.response?.data);

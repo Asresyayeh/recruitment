@@ -15,7 +15,6 @@ import PostJob from "./pages/PostJob";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import CompanyForm from "./pages/CompanyForm";
 import CompanyVerifyPage from "./pages/CompanyVerifyPage";
-import Dashboard from "./pages/Dashboard";
 import EditCompany from "./pages/EditCompany";
 import RecruiterJobsPage from "./pages/RecruiterJobsPage";
 import EditJob from "./pages/EditJob";
@@ -47,12 +46,14 @@ function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/jobs/category/:category" element={<JobsPage />} />
           <Route path="/post" element={<PostJob />} />
+          <Route path="/recruiter/create-job" element={<PostJob />} />
           <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
           <Route path="/recruiter/create-company" element={<CompanyForm />} />
           <Route path="/company/verify" element={<CompanyVerifyPage />} />
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={<RecruiterDashboard />} />
           <Route path="/edit-company" element={<EditCompany />} />
           <Route path="/recruiter-jobs" element={<RecruiterJobsPage />} />
+          <Route path="/recruiter/jobs" element={<RecruiterJobsPage />} />
           <Route path="/jobs/edit/:id" element={<EditJob />} />
           <Route path="/jobs/:jobId" element={<JobDetail />} />
           <Route path="/jobs/:jobId/apply" element={<JobApply />} />

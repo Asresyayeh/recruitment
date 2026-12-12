@@ -26,7 +26,11 @@ export default function RecruiterDashboard() {
   const fetchCompany = async () => {
     try {
       const res = await api.get("/companies");
-      setCompany(res.data.company);
+      setCompany(
+        res.data?.company ||
+          res.data?.data ||
+          (res.data?.name ? res.data : null),
+      );
     } catch (error) {
       console.error("Error fetching company:", error);
     } finally {
