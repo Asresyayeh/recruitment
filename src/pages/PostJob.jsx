@@ -9,6 +9,7 @@ const PostJob = () => {
     type: "",
     salary: "",
     category_id: "",
+    status: "open",
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -16,23 +17,18 @@ const PostJob = () => {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
-  // Fetch categories from Laravel database
+  // Fetch categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
         const res = await api.get("/categories");
 
-        // Handle both direct array and Laravel {success, data} response
         const categoryData = Array.isArray(res.data) ? res.data : res.data.data;
 
         setCategories(Array.isArray(categoryData) ? categoryData : []);
       } catch (error) {
-        console.error(
-          "Error fetching categories:",
-          error.response?.data || error.message,
-        );
-
-        alert("Failed to load job categories.");
+        console.error("Category loading error:", error.response?.data || error);
+        alert("Failed to load categories.");
       } finally {
         setLoadingCategories(false);
       }
@@ -55,19 +51,32 @@ const PostJob = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!formData.category_id) {
+      alert("Please select a job category.");
+      return;
+    }
+
     try {
       setSubmitting(true);
 
       const payload = {
-        ...formData,
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        location: formData.location.trim(),
+        type: formData.type,
+        salary: formData.salary.trim() || null,
         category_id: Number(formData.category_id),
+        category: Number(formData.category_id),
+        status: formData.status,
       };
+
+      console.log("Submitting job:", payload);
 
       const res = await api.post("/jobs", payload);
 
-      alert("Job posted successfully!");
-
       console.log("Job created:", res.data);
+
+      alert("Job posted successfully!");
 
       setFormData(initialFormData);
     } catch (error) {
@@ -76,61 +85,62 @@ const PostJob = () => {
         error.response?.data || error.message,
       );
 
-      const message = error.response?.data?.message || "Error posting job.";
+      const errors = error.response?.data?.errors;
 
-      alert(message);
+      if (errors) {
+        const messages = Object.values(errors).flat();
+        alert(messages.join("\n"));
+      } else {
+        alert(error.response?.data?.message || "Error posting job.");
+      }
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <section className="w-full py-24 bg-gradient-to-br from-black via-green-900 to-black text-white min-h-screen flex items-center justify-center">
-      <div className="bg-white/10 backdrop-blur-lg p-10 rounded-3xl shadow-2xl w-full max-w-2xl border border-green-500/30">
+    <section className="w-full min-h-screen flex items-center justify-center py-24 bg-gradient-to-br from-black via-green-900 to-black text-white">
+      <div className="w-full max-w-2xl p-10 bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl border border-green-500/30">
         <h2 className="text-3xl font-bold mb-8 text-center text-green-400">
           Post a New Job
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Job Title */}
           <input
             type="text"
             name="title"
             placeholder="Job Title"
             value={formData.title}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
             required
           />
 
-          {/* Job Description */}
           <textarea
             name="description"
             placeholder="Job Description"
             rows="4"
             value={formData.description}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
             required
           />
 
-          {/* Location */}
           <input
             type="text"
             name="location"
             placeholder="Location"
             value={formData.location}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
             required
           />
 
-          {/* Job Type */}
           <select
             name="type"
             value={formData.type}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
             required
           >
             <option value="">Select Job Type</option>
@@ -140,23 +150,21 @@ const PostJob = () => {
             <option value="Remote">Remote</option>
           </select>
 
-          {/* Salary */}
           <input
             type="text"
             name="salary"
             placeholder="Salary"
             value={formData.salary}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
-            required
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
           />
 
-          {/* Dynamic Job Categories */}
+          {/* Category ID */}
           <select
             name="category_id"
             value={formData.category_id}
             onChange={handleChange}
-            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30 focus:outline-none focus:ring-2 focus:ring-green-400"
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
             required
             disabled={loadingCategories || categories.length === 0}
           >
@@ -175,7 +183,18 @@ const PostJob = () => {
             ))}
           </select>
 
-          {/* Submit Button */}
+          {/* Job Status */}
+          <select
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            className="w-full p-4 rounded-xl bg-black/40 border border-green-500/30"
+            required
+          >
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+
           <button
             type="submit"
             disabled={

@@ -20,6 +20,7 @@ export default function CompanyForm() {
     address: "",
     company_domain: "",
     logo: null,
+    status: "open",
   });
 
   const [loading, setLoading] = useState(false);
@@ -75,6 +76,7 @@ export default function CompanyForm() {
       formData.append("name", form.name);
       formData.append("description", form.description);
       formData.append("address", form.address);
+      formData.append("status", form.status);
 
       if (form.website) {
         formData.append("website", form.website);
@@ -302,6 +304,23 @@ export default function CompanyForm() {
                   onChange={handleFile}
                 />
               </label>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                Company status
+              </label>
+
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                required
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-3 text-sm text-slate-900"
+              >
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+              </select>
             </div>
 
             <button
