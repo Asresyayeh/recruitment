@@ -12,7 +12,6 @@ import {
   FileText,
   Plus,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 
 export default function RecruiterDashboard() {
@@ -26,11 +25,19 @@ export default function RecruiterDashboard() {
   const fetchCompany = async () => {
     try {
       const res = await api.get("/companies");
-      setCompany(
-        res.data?.company ||
-          res.data?.data ||
-          (res.data?.name ? res.data : null),
-      );
+
+      // Accept an array, { company }, { data }, or a plain object
+      let data = res.data;
+      if (Array.isArray(data)) data = data[0];
+      else data = data?.company || data?.data || (data?.name ? data : null);
+      if (Array.isArray(data)) data = data[0];
+
+      if (data) {
+        const raw = data.verification_status ?? data.status ?? "pending";
+        data = { ...data, status: String(raw).toLowerCase().trim() };
+      }
+
+      setCompany(data || null);
     } catch (error) {
       console.error("Error fetching company:", error);
     } finally {
@@ -184,7 +191,7 @@ export default function RecruiterDashboard() {
               <h2 className="text-lg font-semibold">Your workspace</h2>
               <span className="text-xs text-green-100/60">Quick actions</span>
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2">
               <Link
                 to="/recruiter/create-job"
                 className="group flex min-h-52 flex-col rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:border-green-300 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-green-300/30"
@@ -218,27 +225,6 @@ export default function RecruiterDashboard() {
                     <h3 className="font-semibold">Manage jobs</h3>
                     <p className="mt-1 text-sm leading-5 text-slate-500">
                       Edit or close your listings.
-                    </p>
-                  </div>
-                  <ArrowUpRight
-                    size={19}
-                    className="shrink-0 text-slate-400 transition group-hover:text-green-800"
-                  />
-                </div>
-              </Link>
-
-              <Link
-                to="/recruiter/applications"
-                className="group flex min-h-52 flex-col rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:border-green-300 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-green-300/30"
-              >
-                <span className="mb-7 flex h-11 w-11 items-center justify-center rounded-lg bg-amber-50 text-amber-800 ring-1 ring-amber-100">
-                  <Users size={20} />
-                </span>
-                <div className="mt-auto flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold">View applications</h3>
-                    <p className="mt-1 text-sm leading-5 text-slate-500">
-                      Review candidate applications.
                     </p>
                   </div>
                   <ArrowUpRight

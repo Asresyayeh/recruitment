@@ -1,344 +1,298 @@
-// import React, { useState, useEffect } from "react";
-
-// export default function Navbar() {
-//   const [isOpen, setIsOpen] = useState(false);
-//   const [scrolled, setScrolled] = useState(false);
-
-//   useEffect(() => {
-//     const handleScroll = () => {
-//       if (window.scrollY > 50) {
-//         setScrolled(true);
-//       } else {
-//         setScrolled(false);
-//       }
-//     };
-
-//     window.addEventListener("scroll", handleScroll);
-//     return () => window.removeEventListener("scroll", handleScroll);
-//   }, []);
-
-//   return (
-//     <header
-//       className={`w-full fixed top-0 left-0 right-0 z-50 bg-white/5 backdrop-blur-md border-b border-white/10 transition-colors duration-300`}
-//     >
-//       <div className="flex items-center justify-between px-6 md:px-8 py-5">
-//         {/* Logo */}
-//         <div className="flex items-center gap-3">
-//           <div className="w-10 h-10 rounded-2xl bg-green-500 flex items-center justify-center font-bold text-xl shadow-lg">
-//             R
-//           </div>
-//           <h1
-//             className={`text-xl font-semibold tracking-wide transition-colors duration-300 ${
-//               scrolled ? "text-white" : "text-black"
-//             }`}
-//           >
-//             RecruitPro
-//           </h1>
-//         </div>
-
-//         {/* Navigation Links (Desktop Only) */}
-//         <nav
-//           className={`hidden md:flex items-center gap-8 text-sm font-medium transition-colors duration-300 ${
-//             scrolled ? "text-white" : "text-black"
-//           }`}
-//         >
-//           <a href="#home" className="hover:text-green-400 transition">
-//             Home
-//           </a>
-//           <a href="#jobs" className="hover:text-green-400 transition">
-//             Jobs
-//           </a>
-
-//           <a href="#about" className="hover:text-green-400 transition">
-//             About
-//           </a>
-//           <a href="#contact" className="hover:text-green-400 transition">
-//             Contact
-//           </a>
-//         </nav>
-
-//         {/* Mobile Hamburger */}
-//         <div className="md:hidden flex items-center">
-//           <button
-//             onClick={() => setIsOpen(!isOpen)}
-//             className="focus:outline-none text-white"
-//           >
-//             {isOpen ? (
-//               <svg
-//                 xmlns="http://www.w3.org/2000/svg"
-//                 className="h-8 w-8"
-//                 fill="none"
-//                 viewBox="0 0 24 24"
-//                 stroke="currentColor"
-//               >
-//                 <path
-//                   strokeLinecap="round"
-//                   strokeLinejoin="round"
-//                   strokeWidth={2}
-//                   d="M6 18L18 6M6 6l12 12"
-//                 />
-//               </svg>
-//             ) : (
-//               <svg
-//                 xmlns="http://www.w3.org/2000/svg"
-//                 className="h-8 w-8"
-//                 fill="none"
-//                 viewBox="0 0 24 24"
-//                 stroke="currentColor"
-//               >
-//                 <path
-//                   strokeLinecap="round"
-//                   strokeLinejoin="round"
-//                   strokeWidth={2}
-//                   d="M4 6h16M4 12h16M4 18h16"
-//                 />
-//               </svg>
-//             )}
-//           </button>
-//         </div>
-//       </div>
-
-//       {/* Mobile Menu */}
-//       {isOpen && (
-//         <div className="md:hidden bg-black/60 backdrop-blur-md border-t border-white/10 px-6 py-4 flex flex-col gap-4">
-//           <a
-//             href="#home"
-//             className="text-white hover:text-green-400 transition text-lg font-medium"
-//             onClick={() => setIsOpen(false)}
-//           >
-//             Home
-//           </a>
-//           <a
-//             href="#jobs"
-//             className="text-white hover:text-green-400 transition text-lg font-medium"
-//             onClick={() => setIsOpen(false)}
-//           >
-//             Jobs
-//           </a>
-
-//           <a
-//             href="#about"
-//             className="text-white hover:text-green-400 transition text-lg font-medium"
-//             onClick={() => setIsOpen(false)}
-//           >
-//             About
-//           </a>
-//           <a
-//             href="#contact"
-//             className="text-white hover:text-green-400 transition text-lg font-medium"
-//             onClick={() => setIsOpen(false)}
-//           >
-//             Contact
-//           </a>
-//         </div>
-//       )}
-//     </header>
-//   );
-// }
-
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  BriefcaseBusiness,
+  ChevronDown,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
+  Menu,
+  Settings,
+  UserRound,
+  X,
+} from "lucide-react";
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false); // mobile menu
-  const [settingsOpen, setSettingsOpen] = useState(false); // dropdown menu
+  const [isOpen, setIsOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const accountRef = useRef(null);
+  const location = useLocation();
+  const isAuthenticated = Boolean(localStorage.getItem("token"));
+  const isOverlayPage =
+    location.pathname === "/" || location.pathname === "/home";
+  const useLightHeader = scrolled || !isOverlayPage;
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    const handlePointerDown = (event) => {
+      if (!accountRef.current?.contains(event.target)) setAccountOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname, location.hash]);
+
   const handleLogout = () => {
     localStorage.removeItem("token");
+    setAccountOpen(false);
+    setIsOpen(false);
     window.location.href = "/login";
   };
 
+  const navLinkClass = (active = false) =>
+    `relative py-2 text-sm font-semibold transition-colors ${
+      useLightHeader
+        ? active
+          ? "text-green-700"
+          : "text-slate-600 hover:text-green-700"
+        : active
+          ? "text-green-300"
+          : "text-white/85 hover:text-green-300"
+    }`;
+
+  const publicLinks = [
+    { label: "Home", to: "/#home" },
+    { label: "Jobs", to: "/#jobs" },
+    { label: "About", to: "/#about" },
+    { label: "Contact", to: "/#contact" },
+  ];
+
   return (
     <header
-      className={`w-full fixed top-0 left-0 right-0 z-50 bg-white/5 backdrop-blur-md border-b border-white/10 transition-colors duration-300`}
+      className={`fixed inset-x-0 top-0 z-50 h-16 border-b transition-all duration-300 ${
+        useLightHeader
+          ? "border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl"
+          : "border-white/10 bg-slate-950/20 backdrop-blur-md"
+      }`}
     >
-      <div className="flex items-center justify-between px-6 md:px-8 py-5">
-        {/* Logo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-green-500 flex items-center justify-center font-bold text-xl shadow-lg">
-            R
-          </div>
-          <h1
-            className={`text-xl font-semibold tracking-wide transition-colors duration-300 ${
-              scrolled ? "text-white" : "text-black"
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
+          aria-label="RecruitPro home"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600 text-white shadow-lg shadow-green-950/15">
+            <BriefcaseBusiness size={20} strokeWidth={2.2} />
+          </span>
+          <span
+            className={`text-xl font-bold tracking-tight transition-colors ${
+              useLightHeader ? "text-slate-950" : "text-white"
             }`}
           >
-            RecruitPro
-          </h1>
-        </div>
+            Recruit<span className="text-green-500">Pro</span>
+          </span>
+        </Link>
 
-        {/* Desktop Navigation */}
         <nav
-          className={`hidden md:flex items-center gap-8 text-sm font-medium transition-colors duration-300 ${
-            scrolled ? "text-white" : "text-black"
-          }`}
+          className="hidden items-center gap-7 md:flex"
+          aria-label="Primary navigation"
         >
-          <a href="#home" className="hover:text-green-400 transition">
-            Home
-          </a>
-          <a href="#jobs" className="hover:text-green-400 transition">
-            Jobs
-          </a>
-          <a href="#about" className="hover:text-green-400 transition">
-            About
-          </a>
-          <a href="#contact" className="hover:text-green-400 transition">
-            Contact
-          </a>
+          {publicLinks.map((link) => {
+            const active =
+              link.to === "/#home"
+                ? location.pathname === "/" &&
+                  (!location.hash || location.hash === "#home")
+                : location.hash === link.to.slice(1);
 
-          {/* Settings Dropdown */}
-          <div className="relative">
-            <button
-              className="hover:text-green-400 transition flex items-center gap-1"
-              onClick={() => setSettingsOpen(!settingsOpen)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+            return (
+              <a
+                key={link.label}
+                href={link.to}
+                className={navLinkClass(active)}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 0V4m0 16v-4m8-4h-4m-8 0H4m14.828-4.828l-2.828 2.828M6 6l2.828 2.828M6 18l2.828-2.828M14.828 17.172l-2.828-2.828"
+                {link.label}
+                <span
+                  className={`absolute inset-x-0 -bottom-0.5 mx-auto h-0.5 rounded-full bg-green-500 transition-all ${
+                    active ? "w-full" : "w-0"
+                  }`}
                 />
-              </svg>
-              <span className="text-sm">Settings</span>
-            </button>
+              </a>
+            );
+          })}
 
-            {settingsOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg py-2 z-50">
-                <a
-                  href="/profile"
-                  className="block px-4 py-2 hover:bg-green-100"
-                  onClick={() => setSettingsOpen(false)}
+          {isAuthenticated ? (
+            <div className="relative" ref={accountRef}>
+              <button
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-sm font-bold transition ${
+                  useLightHeader
+                    ? "border-slate-200 bg-slate-50 text-slate-700 hover:border-green-300 hover:bg-green-50"
+                    : "border-white/15 bg-white/10 text-white hover:bg-white/15"
+                }`}
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-green-600 text-white">
+                  <UserRound size={16} />
+                </span>
+                Account
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform ${accountOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {accountOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-3 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-950/10"
                 >
-                  Profile
-                </a>
-                <a
-                  href="/my/applications"
-                  className="block px-4 py-2 hover:bg-green-100"
-                  onClick={() => setSettingsOpen(false)}
-                >
-                  My Applications
-                </a>
-                <button
-                  onClick={handleLogout}
-                  className="block w-full text-left px-4 py-2 hover:bg-green-100"
-                >
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
+                  <NavLink
+                    to="/profile"
+                    role="menuitem"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+                  >
+                    <UserRound size={17} /> Profile
+                  </NavLink>
+                  <NavLink
+                    to="/my/applications"
+                    role="menuitem"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+                  >
+                    <BriefcaseBusiness size={17} /> My applications
+                  </NavLink>
+                  <NavLink
+                    to="/recruiter/dashboard"
+                    role="menuitem"
+                    className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+                  >
+                    <LayoutDashboard size={17} /> Dashboard
+                  </NavLink>
+                  <div className="my-2 h-px bg-slate-100" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                  >
+                    <LogOut size={17} /> Log out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link
+                to="/login"
+                className={`inline-flex h-10 items-center rounded-xl px-4 text-sm font-bold transition ${
+                  useLightHeader
+                    ? "text-slate-700 hover:bg-slate-100"
+                    : "text-white hover:bg-white/10"
+                }`}
+              >
+                Log in
+              </Link>
+              <Link
+                to="/signup"
+                className="inline-flex h-10 items-center gap-2 rounded-xl bg-green-500 px-4 text-sm font-bold text-green-950 shadow-lg shadow-green-950/10 transition hover:-translate-y-0.5 hover:bg-green-400"
+              >
+                <LogIn size={16} /> Sign up
+              </Link>
+            </div>
+          )}
         </nav>
 
-        {/* Mobile Hamburger */}
-        <div className="md:hidden flex items-center">
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="focus:outline-none text-white"
-          >
-            {isOpen ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-8 w-8"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-8 w-8"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 12h16M4 18h16"
-                />
-              </svg>
-            )}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsOpen((open) => !open)}
+          className={`flex h-10 w-10 items-center justify-center rounded-xl border transition md:hidden ${
+            useLightHeader
+              ? "border-slate-200 bg-slate-50 text-slate-800"
+              : "border-white/15 bg-white/10 text-white"
+          }`}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+        >
+          {isOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
       </div>
 
-      {/* Mobile Menu */}
       {isOpen && (
-        <div className="md:hidden bg-black/60 backdrop-blur-md border-t border-white/10 px-6 py-4 flex flex-col gap-4">
-          <a
-            href="#home"
-            className="text-white hover:text-green-400 transition text-lg font-medium"
-            onClick={() => setIsOpen(false)}
+        <div className="border-t border-slate-200/80 bg-white px-4 py-4 shadow-xl md:hidden">
+          <nav
+            className="mx-auto flex max-w-7xl flex-col gap-1"
+            aria-label="Mobile navigation"
           >
-            Home
-          </a>
-          <a
-            href="#jobs"
-            className="text-white hover:text-green-400 transition text-lg font-medium"
-            onClick={() => setIsOpen(false)}
-          >
-            Jobs
-          </a>
-          <a
-            href="#about"
-            className="text-white hover:text-green-400 transition text-lg font-medium"
-            onClick={() => setIsOpen(false)}
-          >
-            About
-          </a>
-          <a
-            href="#contact"
-            className="text-white hover:text-green-400 transition text-lg font-medium"
-            onClick={() => setIsOpen(false)}
-          >
-            Contact
-          </a>
+            {publicLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.to}
+                className="rounded-xl px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-green-50 hover:text-green-700"
+              >
+                {link.label}
+              </a>
+            ))}
 
-          {/* Mobile Settings Dropdown */}
-          <div className="border-t border-gray-700 pt-4">
-            <a
-              href="/profile"
-              className="block text-white hover:text-green-400 py-2"
-              onClick={() => setIsOpen(false)}
-            >
-              Profile
-            </a>
-            <a
-              href="/my/applications"
-              className="block text-white hover:text-green-400 py-2"
-              onClick={() => setIsOpen(false)}
-            >
-              My Applications
-            </a>
+            <div className="my-2 h-px bg-slate-100" />
 
-            <button
-              onClick={handleLogout}
-              className="block text-left w-full text-white hover:text-green-400 py-2"
-            >
-              Logout
-            </button>
-          </div>
+            {isAuthenticated ? (
+              <>
+                <NavLink
+                  to="/profile"
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 hover:bg-green-50 hover:text-green-700"
+                >
+                  <Settings size={17} /> Profile
+                </NavLink>
+                <NavLink
+                  to="/my/applications"
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 hover:bg-green-50 hover:text-green-700"
+                >
+                  <BriefcaseBusiness size={17} /> My applications
+                </NavLink>
+                <NavLink
+                  to="/recruiter/dashboard"
+                  className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-slate-700 hover:bg-green-50 hover:text-green-700"
+                >
+                  <LayoutDashboard size={17} /> Dashboard
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="mt-1 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50"
+                >
+                  <LogOut size={17} /> Log out
+                </button>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <Link
+                  to="/login"
+                  className="flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-bold text-slate-700"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-green-500 text-sm font-bold text-green-950"
+                >
+                  <LogIn size={16} /> Sign up
+                </Link>
+              </div>
+            )}
+          </nav>
         </div>
       )}
     </header>

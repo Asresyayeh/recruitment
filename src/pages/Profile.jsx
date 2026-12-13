@@ -10,6 +10,8 @@ import {
   Pencil,
   ShieldCheck,
   UserRound,
+  Save,
+  X,
 } from "lucide-react";
 import api from "../api/axios";
 
@@ -29,6 +31,11 @@ const Profile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [form, setForm] = useState({ name: "", email: "" });
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -36,7 +43,16 @@ const Profile = () => {
         setLoading(true);
         setError("");
         const response = await api.get("/me");
-        setUser(response.data?.data || response.data);
+        const profile =
+          response.data?.data?.user ||
+          response.data?.data ||
+          response.data?.user ||
+          response.data;
+        setUser(profile);
+        setForm({
+          name: getTextValue(profile?.name),
+          email: getTextValue(profile?.email),
+        });
       } catch (fetchError) {
         console.error(
           "Failed to fetch profile:",
@@ -50,6 +66,69 @@ const Profile = () => {
 
     fetchUser();
   }, []);
+
+  const handleEditToggle = () => {
+    setIsEditing((prev) => !prev);
+    setSaveError("");
+    setSuccessMessage("");
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSave = async (event) => {
+    event?.preventDefault();
+
+    if (!form.name.trim() || !form.email.trim()) {
+      setSaveError("Name and email are required.");
+      return;
+    }
+
+    try {
+      setSaving(true);
+      setSaveError("");
+      setSuccessMessage("");
+
+      const payload = { name: form.name.trim(), email: form.email.trim() };
+      const response = await api.put("/me", payload);
+      const updatedUser = response.data?.data?.user ||
+        response.data?.data ||
+        response.data?.user ||
+        response.data || { ...user, ...payload };
+
+      setUser(updatedUser);
+      setForm({
+        name: getTextValue(updatedUser.name),
+        email: getTextValue(updatedUser.email),
+      });
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setSuccessMessage("Profile updated successfully.");
+      setIsEditing(false);
+    } catch (saveFailure) {
+      console.error(
+        "Failed to save profile:",
+        saveFailure.response?.data || saveFailure,
+      );
+      setSaveError(
+        saveFailure.response?.data?.message ||
+          "We couldn't save your changes. Please try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    setForm({
+      name: getTextValue(user?.name),
+      email: getTextValue(user?.email),
+    });
+    setSaveError("");
+    setSuccessMessage("");
+    setIsEditing(false);
+  };
 
   if (loading) {
     return (
@@ -156,16 +235,38 @@ const Profile = () => {
                   <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <UserRound size={14} /> Full name
                   </div>
-                  <p className="font-semibold text-slate-800">{name}</p>
+                  {isEditing ? (
+                    <input
+                      type="text"
+                      name="name"
+                      value={form.name}
+                      onChange={handleChange}
+                      className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring focus:ring-green-200"
+                      placeholder="Enter your name"
+                    />
+                  ) : (
+                    <p className="font-semibold text-slate-800">{name}</p>
+                  )}
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <Mail size={14} /> Email address
                   </div>
-                  <p className="break-all font-semibold text-slate-800">
-                    {email}
-                  </p>
+                  {isEditing ? (
+                    <input
+                      type="email"
+                      name="email"
+                      value={form.email}
+                      onChange={handleChange}
+                      className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-green-500 focus:ring focus:ring-green-200"
+                      placeholder="Enter your email"
+                    />
+                  ) : (
+                    <p className="break-all font-semibold text-slate-800">
+                      {email}
+                    </p>
+                  )}
                 </div>
 
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
@@ -275,20 +376,79 @@ const Profile = () => {
                 Keep your account details and company information up to date.
               </p>
 
-              {company ? (
-                <Link
-                  to="/edit-company"
-                  className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800"
+              {successMessage && (
+                <div
+                  role="status"
+                  className="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700"
                 >
-                  <Pencil size={16} /> Edit company
-                </Link>
+                  {successMessage}
+                </div>
+              )}
+
+              {saveError && (
+                <div
+                  role="alert"
+                  className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+                >
+                  {saveError}
+                </div>
+              )}
+
+              {isEditing ? (
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={handleSave}
+                    disabled={saving}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Save size={16} />
+                    {saving ? "Saving..." : "Save changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={saving}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <X size={16} /> Cancel
+                  </button>
+                </div>
               ) : (
-                <Link
-                  to="/recruiter/create-company"
-                  className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800"
-                >
-                  <Building2 size={16} /> Create company
-                </Link>
+                <div className="mt-6 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm({
+                        name: getTextValue(user?.name),
+                        email: getTextValue(user?.email),
+                      });
+                      setSaveError("");
+                      setSuccessMessage("");
+                      setIsEditing(true);
+                    }}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 text-sm font-semibold text-green-800 transition hover:border-green-300 hover:bg-green-100"
+                  >
+                    <Pencil size={16} /> Edit profile
+                  </button>
+
+                  {company ? (
+                    <Link
+                      to="/edit-company"
+                      state={{ company }}
+                      className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800"
+                    >
+                      <Pencil size={16} /> Edit company
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/recruiter/create-company"
+                      className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800"
+                    >
+                      <Building2 size={16} /> Create company
+                    </Link>
+                  )}
+                </div>
               )}
             </aside>
           </div>
