@@ -318,7 +318,9 @@ export default function JobsPage() {
 
                 <button
                   type="button"
-                  onClick={() => navigate(`/jobs/${job.id}`)}
+                  onClick={() =>
+                    navigate(`/jobs/${job.id}`, { state: { job } })
+                  }
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-white transition group-hover:bg-green-700"
                 >
                   View job <ArrowRight size={16} />

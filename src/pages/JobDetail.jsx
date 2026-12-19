@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Building2,
@@ -13,6 +13,7 @@ import api from "../api/axios";
 
 const JobDetail = () => {
   const { jobId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +24,24 @@ const JobDetail = () => {
       try {
         setLoading(true);
         const res = await api.get(`/jobs/${jobId}`);
-        setJob(res.data);
+        const responseData = res.data;
+        const detailJob =
+          responseData?.job ||
+          responseData?.data?.job ||
+          responseData?.data ||
+          responseData;
+        const listedJob = location.state?.job || {};
+
+        setJob({
+          ...listedJob,
+          ...detailJob,
+          responsibilities:
+            detailJob?.responsibilities ?? listedJob.responsibilities,
+          requirements: detailJob?.requirements ?? listedJob.requirements,
+          application_instructions:
+            detailJob?.application_instructions ??
+            listedJob.application_instructions,
+        });
       } catch (err) {
         console.error(err);
         setError("We couldn't load this job. Please try again.");
@@ -33,7 +51,7 @@ const JobDetail = () => {
     };
 
     fetchJob();
-  }, [jobId]);
+  }, [jobId, location.state]);
 
   if (loading) {
     return (

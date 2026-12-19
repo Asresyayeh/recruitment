@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   Building2,
   DollarSign,
+  Eye,
   MapPin,
   Pencil,
   Plus,
@@ -211,7 +212,16 @@ const RecruiterJobsPage = () => {
                     </p>
                   </div>
 
-                  <div className="mt-auto grid grid-cols-2 gap-2 pt-6 sm:grid-cols-3">
+                  <div className="mt-auto grid grid-cols-2 gap-2 pt-6 sm:grid-cols-4">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/jobs/${job.id}`, { state: { job } })
+                      }
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 text-sm font-semibold text-green-800 transition hover:bg-green-100"
+                    >
+                      <Eye size={15} /> View details
+                    </button>
                     <button
                       type="button"
                       onClick={() =>
@@ -231,7 +241,7 @@ const RecruiterJobsPage = () => {
                     <button
                       type="button"
                       onClick={() => deleteJob(job.id)}
-                      className="col-span-2 inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white sm:col-span-1"
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white"
                     >
                       <Trash2 size={15} /> Delete
                     </button>
