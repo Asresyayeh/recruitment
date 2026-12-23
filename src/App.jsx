@@ -25,6 +25,7 @@ import MyApplications from "./pages/MyApplications";
 import JobApplications from "./pages/JopApplications";
 import Profile from "./pages/Profile";
 import AdminDashboard from "./pages/AdminDashboard";
+import AddCategory from "./pages/AddCategory";
 
 const protect = (page, role) => (
   <ProtectedRoute role={role}>{page}</ProtectedRoute>
@@ -101,6 +102,10 @@ function App() {
           <Route
             path="/admin/dashboard"
             element={protect(<AdminDashboard />, "admin")}
+          />
+          <Route
+            path="/admin/categories/new"
+            element={protect(<AddCategory />, "admin")}
           />
         </Routes>
       </div>

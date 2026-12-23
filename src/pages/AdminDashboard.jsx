@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Building2,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Tag,
@@ -8,6 +9,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import api from "../api/axios";
 
 const unwrap = (response, keys = []) => {
@@ -338,6 +340,49 @@ export default function AdminDashboard() {
               </div>
             )}
           </article>
+        </section>
+
+        <section className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-white text-slate-900 shadow-2xl shadow-black/20">
+          <div className="flex flex-col gap-4 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+                <Tag size={18} />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase text-green-700">
+                  Directory
+                </p>
+                <h2 className="mt-1 text-lg font-semibold">Job categories</h2>
+              </div>
+            </div>
+            <Link
+              to="/admin/categories/new"
+              className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-green-700 px-4 text-sm font-semibold text-white transition hover:bg-green-800 sm:self-auto"
+            >
+              <Plus size={16} /> Add category
+            </Link>
+          </div>
+          {categories.length === 0 ? (
+            <p className="px-5 py-8 text-center text-sm text-slate-500 sm:px-7">
+              No categories are available yet.
+            </p>
+          ) : (
+            <ul className="grid gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category, index) => (
+                <li
+                  key={category.id || category.name || index}
+                  className="flex min-h-16 items-center gap-3 bg-white px-5 py-4 sm:px-7"
+                >
+                  <Tag size={16} className="shrink-0 text-green-700" />
+                  <span className="font-medium">
+                    {category.name ||
+                      category.category_name ||
+                      "Unnamed category"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </main>

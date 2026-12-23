@@ -201,6 +201,22 @@ const JobDetail = () => {
                   {job.description || "No job description has been provided."}
                 </p>
               </section>
+
+              {[
+                ["Responsibilities", job.responsibilities],
+                ["Requirements", job.requirements],
+                ["How to apply", job.application_instructions],
+              ].map(
+                ([heading, content]) =>
+                  content && (
+                    <section className="mt-10" key={heading}>
+                      <h2 className="text-xl font-bold">{heading}</h2>
+                      <p className="mt-4 whitespace-pre-line leading-7 text-slate-600">
+                        {content}
+                      </p>
+                    </section>
+                  ),
+              )}
             </div>
           </article>
 

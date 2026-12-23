@@ -15,6 +15,9 @@ const PostJob = () => {
   const initialFormData = {
     title: "",
     description: "",
+    responsibilities: "",
+    requirements: "",
+    application_instructions: "",
     location: "",
     type: "",
     salary: "",
@@ -70,6 +73,10 @@ const PostJob = () => {
       const payload = {
         title: formData.title.trim(),
         description: formData.description.trim(),
+        responsibilities: formData.responsibilities.trim() || null,
+        requirements: formData.requirements.trim() || null,
+        application_instructions:
+          formData.application_instructions.trim() || null,
         location: formData.location.trim(),
         type: formData.type,
         salary: formData.salary.trim() || null,
@@ -182,6 +189,45 @@ const PostJob = () => {
                   <span className="mt-1.5 block text-right text-xs text-slate-400">
                     {formData.description.length} characters
                   </span>
+                </label>
+
+                <label className="block text-sm font-medium text-slate-700">
+                  Responsibilities{" "}
+                  <span className="text-slate-400">(optional)</span>
+                  <textarea
+                    name="responsibilities"
+                    placeholder="What will the successful candidate do?"
+                    rows="4"
+                    value={formData.responsibilities}
+                    onChange={handleChange}
+                    className={`${inputClass} resize-y leading-6`}
+                  />
+                </label>
+
+                <label className="block text-sm font-medium text-slate-700">
+                  Requirements{" "}
+                  <span className="text-slate-400">(optional)</span>
+                  <textarea
+                    name="requirements"
+                    placeholder="Skills, experience, and qualifications"
+                    rows="4"
+                    value={formData.requirements}
+                    onChange={handleChange}
+                    className={`${inputClass} resize-y leading-6`}
+                  />
+                </label>
+
+                <label className="block text-sm font-medium text-slate-700">
+                  Application instructions{" "}
+                  <span className="text-slate-400">(optional)</span>
+                  <textarea
+                    name="application_instructions"
+                    placeholder="Tell applicants how to apply"
+                    rows="4"
+                    value={formData.application_instructions}
+                    onChange={handleChange}
+                    className={`${inputClass} resize-y leading-6`}
+                  />
                 </label>
 
                 <div className="grid gap-5 sm:grid-cols-2">

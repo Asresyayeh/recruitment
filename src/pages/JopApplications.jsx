@@ -212,7 +212,6 @@ const JobApplications = () => {
                   key={app.id}
                   className="flex flex-col rounded-2xl border border-white/10 bg-white p-6 shadow-xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:shadow-2xl sm:p-7"
                 >
-                  {/* Applicant Information */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
