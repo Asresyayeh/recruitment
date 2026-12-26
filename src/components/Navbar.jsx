@@ -4,7 +4,6 @@ import {
   BriefcaseBusiness,
   ChevronDown,
   LayoutDashboard,
-  LogIn,
   LogOut,
   Menu,
   Settings,
@@ -194,24 +193,7 @@ export default function Navbar() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                className={`inline-flex h-10 items-center rounded-xl px-4 text-sm font-bold transition ${
-                  useLightHeader
-                    ? "text-slate-700 hover:bg-slate-100"
-                    : "text-white hover:bg-white/10"
-                }`}
-              >
-                Log in
-              </Link>
-              <Link
-                to="/signup"
-                className="inline-flex h-10 items-center gap-2 rounded-xl bg-green-500 px-4 text-sm font-bold text-green-950 shadow-lg shadow-green-950/10 transition hover:-translate-y-0.5 hover:bg-green-400"
-              >
-                <LogIn size={16} /> Sign up
-              </Link>
-            </div>
+            <div className="hidden" aria-hidden="true" />
           )}
         </nav>
 
@@ -235,6 +217,7 @@ export default function Navbar() {
           <nav
             className="mx-auto flex max-w-7xl flex-col gap-1"
             aria-label="Mobile navigation"
+            n
           >
             {publicLinks.map((link) => (
               <a
@@ -277,20 +260,7 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <Link
-                  to="/login"
-                  className="flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-bold text-slate-700"
-                >
-                  Log in
-                </Link>
-                <Link
-                  to="/signup"
-                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-green-500 text-sm font-bold text-green-950"
-                >
-                  <LogIn size={16} /> Sign up
-                </Link>
-              </div>
+              <div className="hidden" aria-hidden="true" />
             )}
           </nav>
         </div>
